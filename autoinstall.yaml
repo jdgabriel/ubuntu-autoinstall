@@ -1,0 +1,109 @@
+#cloud-config
+autoinstall:
+  version: 1
+  identity:
+    hostname: ubuntu-dev
+    username: gabriel
+    password: "$6$SEU_HASH_SHA512_AQUI"
+
+  locale: pt_BR.UTF-8
+  keyboard:
+    layout: br
+    variant: abnt2
+
+  timezone: America/Sao_Paulo
+
+  ssh:
+    install-server: true
+    allow-pw: true
+    authorized-keys: []
+
+  packages:
+    - git
+    - code
+    - cursor
+    - dbeaver-ce
+
+  early-commands:
+    - curtin in-target -- apt update
+    - curtin in-target -- apt install -y apt-transport-https ca-certificates curl gnupg
+
+  late-commands:
+    - curtin in-target -- bash -c "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash"
+    - curtin in-target -- bash -c 'export NVM_DIR="$HOME/.nvm" && [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"'
+    - curtin in-target -- bash -c 'nvm install --lts && nvm alias default lts/*'
+    - curtin in-target -- bash -c "curl -fsSL https://get.docker.com | sh"
+    - curtin in-target -- usermod -aG docker gabriel
+    - curtin in-target -- systemctl enable docker
+    - curtin in-target -- systemctl start docker
+
+  storage:
+    config:
+      # SSD 120 GB – sistema principal
+      - type: disk
+        id: disk-system
+        match:
+          size: smallest
+          ssd: true
+        ptable: gpt
+        wipe: superblock
+
+      - type: partition
+        id: part-efi
+        device: disk-system
+        size: 512M
+        flag: boot
+        number: 1
+        grub_device: true
+
+      - type: partition
+        id: part-root
+        device: disk-system
+        size: -1
+
+      - type: format
+        id: fs-efi
+        volume: part-efi
+        fstype: fat32
+        label: EFI
+
+      - type: format
+        id: fs-root
+        volume: part-root
+        fstype: ext4
+        label: ROOT
+
+      - type: mount
+        id: mnt-efi
+        device: fs-efi
+        path: /boot/efi
+
+      - type: mount
+        id: mnt-root
+        device: fs-root
+        path: /
+
+      # SSD 240 GB – dedicado a /home/gabriel/www
+      - type: disk
+        id: disk-home
+        match:
+          size: largest
+          ssd: true
+        ptable: gpt
+        wipe: superblock
+
+      - type: partition
+        id: part-home
+        device: disk-home
+        size: -1
+
+      - type: format
+        id: fs-home
+        volume: part-home
+        fstype: ext4
+        label: DEVELOP
+
+      - type: mount
+        id: mnt-home
+        device: fs-home
+        path: /home/gabriel/www
