@@ -106,4 +106,4 @@ autoinstall:
       - type: mount
         id: mnt-home
         device: fs-home
-        path: /home/gabriel/www
+        path: /home
