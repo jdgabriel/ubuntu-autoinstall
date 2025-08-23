@@ -101,7 +101,7 @@ autoinstall:
         id: fs-home
         volume: part-home
         fstype: ext4
-        label: DEVELOP
+        label: HOME
 
       - type: mount
         id: mnt-home
