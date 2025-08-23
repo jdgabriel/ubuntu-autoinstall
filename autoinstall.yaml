@@ -4,7 +4,7 @@ autoinstall:
   identity:
     hostname: ubuntu-dev
     username: gabriel
-    password: "$6$SEU_HASH_SHA512_AQUI"
+    password: "$6$sAFE7NNi2JzjTnsw$83uCyKUPOtu2no0ZcDmsMtCqKo4pPYHVBIfH20UYrB6G3yOKHDgo2XsKNvSPhK3FADH87kPawqFjnlcRizVPr/"
 
   locale: pt_BR.UTF-8
   keyboard:
