@@ -36,7 +36,14 @@ autoinstall:
     - curtin in-target -- usermod -aG docker gabriel
     - curtin in-target -- systemctl enable docker
     - curtin in-target -- systemctl start docker
-
+    
+  codecs:
+      install: true      
+  drivers:
+      install: true      
+  updates: all  
+  shutdown: reboot
+  
   storage:
     config:
       # SSD 120 GB – sistema principal
